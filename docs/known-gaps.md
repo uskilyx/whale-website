@@ -1899,6 +1899,29 @@ respectively; none can be closed by a scoped CPU port.
 - The 720p Strata GBuffer capture still shows a pre-existing 2-pixel raster-edge
   classification delta (GPU 409122 covered / 21670 cut vs CPU 409120 / 21672).
   The spurious-centroid class is fixed; exact-edge rounding remains.
+- The GPU readback-counter validation port (ue6-main 9c493dff, readback counters
+  validated instead of clamped) is **not exercised by this machine's runs**: the
+  five readers it changed (`SceneCuller::readback`, `StrataCuller::readback`,
+  `readback_slots`, `readback_repair`, `GpuSproutScatter::readback`) are only
+  covered by GPU test files that skip with `0 GPU` here, so their acceptance is
+  the shared CPU-level gate on `whale::renderer::readback::bound_readback_count`
+  (3 cases) plus a green build, not a run of the readers. The overflow branch has
+  also not been provoked by a real device, because the shaders' CAS reservations
+  keep the counters inside their capacities - which is the invariant the port now
+  checks instead of assuming.
+- The weekly audit's "Leaked Secret" finding was investigated and **closed with a
+  negative result**, recorded in `resources/UE6_WHALE_PORT.md`: every tracked file
+  was scanned against 12 credential-shaped patterns (PEM blocks, `ghp_`/
+  `github_pat_`/`gho_`, `AKIA`, `xox*`, JWT shape, `password|secret|api_key|
+  access_token|bearer` assignments, user:password@ connection strings,
+  `_authToken=`, `Authorization:` headers), as were credential-shaped filenames and
+  the ignored runtime directories `saves/`, `logs/` and `fuzz-artifacts/`. Zero
+  findings. The single-commit history (`rev-list --count HEAD` == 1) means nothing
+  can be hidden in an earlier commit, and the only secret-shaped string in the tree
+  is the `${{ secrets.APP_PRIVATE_KEY }}` *reference* in the bot-automerge
+  workflow, not a literal. The scan's limit is stated with it: a credential in an
+  unusual shape (bare hex, a header-less base64 blob, a binary) would not match
+  these patterns.
 
 ## Source layout
 
