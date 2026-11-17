@@ -176,7 +176,7 @@ candela value; it falls back to 1000 when the profile is empty or black.
 The reference bake is 256x256. Texture x is the vertical angle in `[0, 180]`; texture y is the
 horizontal angle in `[0, 360]`. Every channel receives the same normalized value.
 
-`resources/UnrealEngine/Engine/Source/Runtime/Renderer/Private/IESTextureManager.h:12-31`:
+`resources/UnrealEngine/Engine/Source/Runtime/Renderer/Private/IESTextureManager.h:12-29`:
 
 > `// Add an IES light texture to the atlas`
 >
@@ -366,7 +366,7 @@ read-only. No reference identifiers, file formats or comments were copied into e
 | `resources/UnrealEngine/Engine/Source/Runtime/IESFile/Private/IESLoader.cpp:379-412` | Texture x = vertical angle, y = horizontal angle, normalized by the maximum. |
 | `resources/UnrealEngine/Engine/Source/Runtime/IESFile/Private/IESLoader.cpp:566-629` | Type A remap and the horizontal symmetry quadrant rules. |
 | `resources/UnrealEngine/Engine/Shaders/Private/IESLightProfilesCommon.ush:28-63` | Direction-to-UV formula and tangent/bitangent construction. |
-| `resources/UnrealEngine/Engine/Source/Runtime/Renderer/Private/IESTextureManager.h:12-31` | Per-light atlas slot API. |
+| `resources/UnrealEngine/Engine/Source/Runtime/Renderer/Private/IESTextureManager.h:12-29` | Per-light atlas slot API. |
 | `resources/UnrealEngine/Engine/Source/Runtime/Renderer/Private/IESTextureManager.cpp:354-399` | Slot allocation and refcounting are keyed by the source texture. |
 | `resources/UnrealEngine/Engine/Shaders/Private/ClusteredDeferredShadingPixelShader.usf:194` | The profile multiplier is applied to `LightData.Color` before shading. |
 | `resources/UnrealEngine/Engine/Shaders/Private/DeferredLightPixelShaders.usf:245` | The call passes `-DeferredLightUniforms.Direction`, i.e. the travel axis. |

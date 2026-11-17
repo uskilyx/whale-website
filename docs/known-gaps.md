@@ -10,6 +10,13 @@ needed to close each one. It is not a roadmap and carries no dates. Every entry 
 something a reader could hit while using the feature as shipped; if an entry is
 closed, delete it rather than leaving a stale note.
 
+**This documentation set has moved.** The whole of `docs/` used to live in the engine
+repository; it now lives in the `whale-website` repository, which publishes it as a
+site. The engine repository still holds the tools that read it (the MCP bridge's
+`docs_search`, the resource-citation gate) and those tools fall back to the
+website repository when it is checked out beside the engine, so they keep answering
+rather than reporting a missing directory.
+
 ## UE6 parity status (measured)
 
 Ports are indexed with provenance in `resources/UE6_WHALE_PORT.md`; each entry is
