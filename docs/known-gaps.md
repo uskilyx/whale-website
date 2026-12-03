@@ -40,6 +40,17 @@ still-open gaps, measured in this tree, are:
   Jolt owns the broadphase, so neither of those has a Whale host. Whale's bodies
   also cannot be resized at all (Jolt has no in-place body scale), so UE's original
   bug - "the owner was resized since the shape was built" - cannot arise on them.
+- **Scattered instances** now thin and restore with camera motion instead of
+  popping (opt-in `SproutStreamConfig::dynamic_density`; UE6 `ue6-main`
+  `cf77588b95e2`, read-only and re-derived as `DynamicDensityScale` in
+  `engine/sprout/include/whale/sprout/DynamicDensity.h`: exponential smoothing of
+  the speed rather than the density, a deceleration-anticipated recovery ramp, an
+  instantaneous-speed floor, and cut/teleport/bad-frame resets). Still open: UE's
+  thinning is a per-instance GPU draw-submission decision, while Whale applies it
+  once when a cell is written plus a bounded refresh pass, so a cell is re-evaluated
+  on refresh rather than every frame; the refresh re-creates entities, so entity
+  handles churn while the density changes; UE's rejection of the authoring values
+  that caused the popping has no Whale host (no editor, no serialization).
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
