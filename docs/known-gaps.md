@@ -31,6 +31,15 @@ still-open gaps, measured in this tree, are:
   UE's half of that commit is about **segment** links (rectangle to rectangle) and
   Whale has none, and the "export a link without the link processor" test path has
   no Whale analogue because Whale has no link processor and no editor.
+- **Physics shape queries** now take the scale of the query transform (opt-in
+  `scale` argument on `sweep`/`overlap`, default `Vec3::one()`; UE6 `ue6-main`
+  `b22e1c26833a`, read-only and re-derived as `scaled_query_shape` in
+  `engine/physics/src/Queries.cpp`). Still open: UE's same commit also scales by the
+  queried volume's **local** transform scale and reorders how each body's transform
+  is computed during the query; Whale takes one scale from the query transform, and
+  Jolt owns the broadphase, so neither of those has a Whale host. Whale's bodies
+  also cannot be resized at all (Jolt has no in-place body scale), so UE's original
+  bug - "the owner was resized since the shape was built" - cannot arise on them.
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
