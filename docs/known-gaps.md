@@ -64,6 +64,17 @@ still-open gaps, measured in this tree, are:
   the rotation to identity is not ported because Whale has no host that combines
   point transforms; and four of the six UE mesh selectors carrying the same fix
   have no Whale counterpart.
+- **Matrix inversion now reports whether it was invertible** (opt-in threshold
+  argument on `Mat4::inverse(bool&, f32)`, default 0 = no extra restriction, so
+  every existing caller is byte-identical; UE6 `ue6-main` `9f2d12454cb`, read-only
+  and re-derived: the pivot product of Whale's 4x4 Gauss-Jordan elimination is the
+  determinant the caller's threshold is compared against, and a non-finite matrix
+  is refused rather than propagated). Still open: the report is a determinant
+  band, not a condition number, so two matrices with the same |det| can differ
+  enormously in conditioning; the pivot product carries the elimination's
+  rounding, so a determinant recovered from the report is approximate near the
+  threshold; and UE's failure return is identity while Whale's documented one is
+  zero, so a caller that wants UE's fallback composes it from the report.
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
