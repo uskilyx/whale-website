@@ -51,6 +51,19 @@ still-open gaps, measured in this tree, are:
   on refresh rather than every frame; the refresh re-creates entities, so entity
   handles churn while the density changes; UE's rejection of the authoring values
   that caused the popping has no Whale host (no editor, no serialization).
+- **The point-to-instance boundary** now refuses a point whose rotation is not a
+  rotation (UE6 `ue6-main` `0e95a998a878`, read-only and re-derived as the single
+  shared `project_instance` boundary in
+  `engine/sprout/include/whale/sprout/PointCloud.h`, used by both the graph's
+  spawner nodes and the streaming cell writer so the two cannot drift, with a
+  `KINDA_SMALL_NUMBER`-derived magnitude band). It is defensive rather than
+  reachable: no `Point` Whale's current node set can produce has an unusable
+  rotation, so the skipped path is unreachable through a graph today. Still open:
+  the refusal is silent (UE logs once per call through its validation channel;
+  Whale has no such channel on this path); UE's combine-points policy of resetting
+  the rotation to identity is not ported because Whale has no host that combines
+  point transforms; and four of the six UE mesh selectors carrying the same fix
+  have no Whale counterpart.
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
