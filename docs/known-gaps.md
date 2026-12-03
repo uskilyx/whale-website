@@ -75,6 +75,14 @@ still-open gaps, measured in this tree, are:
   rounding, so a determinant recovered from the report is approximate near the
   threshold; and UE's failure return is identity while Whale's documented one is
   zero, so a caller that wants UE's fallback composes it from the report.
+  Its first production caller is `Scene::set_parent_preserve_world`, which now
+  refuses a re-parent onto a parent whose world matrix is not invertible (a zero
+  scale on any axis) instead of silently writing a zero local transform, and logs
+  the refusal on the `scene.reparent` channel. Still open: the refusal leaves the
+  scene unchanged rather than repairing the parent, and the other ~30 `inverse()`
+  call sites (picking, viewport unprojection, normal matrices, SDF
+  world-to-local, decals, planar reflections) still take the no-argument overload
+  and behave exactly as before.
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
