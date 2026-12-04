@@ -83,6 +83,13 @@ still-open gaps, measured in this tree, are:
   call sites (picking, viewport unprojection, normal matrices, SDF
   world-to-local, decals, planar reflections) still take the no-argument overload
   and behave exactly as before.
+  A second production caller is `renderer::normal_matrix`, which now falls back to
+  identity (and logs on the `renderer.normal` channel) for a model matrix with a
+  zero scale on any axis, instead of handing the shader a **zero** normal matrix
+  that annihilates every vertex normal. Still open: the identity fallback is
+  plausible-but-wrong lighting rather than a refusal to draw, which belongs to the
+  caller; the diagnostic logs once per call rather than once per frame; and the
+  remaining call sites listed above still take the no-argument overload.
 - **Node cache keys** are no longer blind to which of two paired components holds
   which value: the cell-bounds hash and the `Vec4` case of the public `param_hash`
   XORed two component hashes into one `combine_seed` slot, which is order-blind —
