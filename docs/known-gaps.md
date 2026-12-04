@@ -90,6 +90,15 @@ still-open gaps, measured in this tree, are:
   plausible-but-wrong lighting rather than a refusal to draw, which belongs to the
   caller; the diagnostic logs once per call rather than once per frame; and the
   remaining call sites listed above still take the no-argument overload.
+  A third production caller is `renderer::unprojection_matrix`, which nine shaders
+  read to rebuild a world position from an NDC coordinate and a depth (deferred
+  lighting, sky, decals, lux lighting and resolve, atmosphere skyview, pbr,
+  virtual-texture feedback). It now falls back to identity (and logs on the
+  `renderer.camera` channel) for a view-projection that is not invertible, instead
+  of handing them a **zero** matrix that collapses every reconstructed position to
+  the origin. Still open: identity is a plausible-but-wrong unprojection rather
+  than a refusal to draw the frame; the diagnostic carries no camera identity; and
+  the remaining call sites still take the no-argument overload.
 - **Node cache keys** are no longer blind to which of two paired components holds
   which value: the cell-bounds hash and the `Vec4` case of the public `param_hash`
   XORed two component hashes into one `combine_seed` slot, which is order-blind —
