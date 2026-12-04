@@ -99,6 +99,17 @@ still-open gaps, measured in this tree, are:
   the origin. Still open: identity is a plausible-but-wrong unprojection rather
   than a refusal to draw the frame; the diagnostic carries no camera identity; and
   the remaining call sites still take the no-argument overload.
+- **A navmesh tile coordinate is computed before it is narrowed**: the tile a point
+  owns used to be derived with a `static_cast<int>(floor(...))` and only then
+  range-checked, so a finite off-mesh link endpoint far outside the grid was
+  narrowed before anything knew it was out of range (UE6 `ue6-main`
+  `7d326a004711`, read-only and re-derived as the public `point_on_tile_grid`
+  helper). Still open: the observable behaviour on this compiler is unchanged for
+  the finite case (Clang's out-of-range narrowing happens to yield `INT_MIN`, which
+  the old check already refused) - the port specifies an answer that was previously
+  luck; UE's inclusive-tile-loop overflow and its two `HasCompleteData*` queries
+  have no Whale host because Whale's tile loop is bounded by the grid it derives
+  from the source bounds.
 - **Node cache keys** are no longer blind to which of two paired components holds
   which value: the cell-bounds hash and the `Vec4` case of the public `param_hash`
   XORed two component hashes into one `combine_seed` slot, which is order-blind —
