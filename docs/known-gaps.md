@@ -83,6 +83,19 @@ still-open gaps, measured in this tree, are:
   call sites (picking, viewport unprojection, normal matrices, SDF
   world-to-local, decals, planar reflections) still take the no-argument overload
   and behave exactly as before.
+- **Node cache keys** are no longer blind to which of two paired components holds
+  which value: the cell-bounds hash and the `Vec4` case of the public `param_hash`
+  XORed two component hashes into one `combine_seed` slot, which is order-blind —
+  and which cancels a *pair of equal* components to zero, so `Vec4{0.5, 0.5, 0.25,
+  1}` and `Vec4{0, 0, 0.25, 1}` collided (UE6 `ue6-main`
+  `7029052ccd25ed34d4677f799409b08a1eb67c19`, read-only and re-derived: "use
+  HashCombine instead of XOR" for a pipeline-state signature). Still open: the
+  change moves the affected key values (nothing serialized depends on them, but a
+  host caching results across a version boundary sees one change); no production
+  caller reuses one `GraphExecutor` across two `ExecutionContext`s today, so the
+  end-to-end case exercises the documented `set_context` + `execute` reuse path
+  rather than an existing caller; and the bounds half is fixed but not yet
+  observable, because the samplers intersect `cell_bounds` on XZ only.
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
