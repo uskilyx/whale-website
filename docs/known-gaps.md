@@ -123,6 +123,17 @@ still-open gaps, measured in this tree, are:
   end-to-end case exercises the documented `set_context` + `execute` reuse path
   rather than an existing caller; and the bounds half is fixed but not yet
   observable, because the samplers intersect `cell_bounds` on XZ only.
+- **Rounding a count up to a power of two refuses what does not fit, and the walk
+  over it is bounded**: `GpuParticleSim::next_power_of_two` now returns 0 for a value
+  above 2^31 by counting the exponent rather than by letting `+ 1u` wrap (UE6
+  `ue6-main` `6ffbb0f01258`, read-only and re-derived), and `bitonic_stage_count`
+  no longer walks forever — its `size <<= 1u` overflowed at 2^31, wrapped to 0, and
+  `0 <= padded` stayed true, so a host that ever dispatched a 2^31-capacity sort
+  would hang. Still open: neither the refusal nor the hang fix is reachable in-tree,
+  because the particle budget is capped far below 2^31; and `TextureAtlas.cpp` keeps
+  its own `next_power_of_two`, which caps at 2^30 instead of refusing — left alone
+  deliberately because that caller's retry loop turns a 0 into a hang, so the two
+  had to be fixed together and only one had a caller that could be made safe.
 - **Measured-HRIR data** is not authored; the HRTF path remains a procedural/
   approximation path rather than a measured impulse-response set.
 - **GPU Strata OIT** has both permutations now: the CPU/software compositor resolves
